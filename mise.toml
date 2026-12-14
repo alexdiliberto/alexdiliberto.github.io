@@ -1,6 +1,6 @@
 [tools]
-golang = "1.27.4"
-hugo = "0.170.1"
+golang = "1.27.5"
+hugo = "0.172.0"
 
 [env]
 GOPROXY = "https://proxy.golang.org,direct"
