@@ -4,12 +4,15 @@
     "config:recommended",
     ":semanticCommits",
     ":dependencyDashboard",
-    "group:allNonMajor",
     "helpers:pinGitHubActionDigests"
   ],
-  "mise": {"enabled": true},
+  "mise": {
+    "enabled": true
+  },
   "timezone": "America/New_York",
-  "schedule": ["before 6am on monday"],
+  "schedule": [
+    "* 0-5 * * 1"
+  ],
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
   "rangeStrategy": "bump",
@@ -18,36 +21,65 @@
   "internalChecksFilter": "strict",
   "prCreation": "not-pending",
   "internalChecksAsSuccess": true,
-  "lockFileMaintenance": {"enabled": true, "schedule": ["monthly"]},
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "monthly"
+    ],
+    "automerge": false
+  },
   "packageRules": [
     {
-      "matchManagers": ["gomod"],
-      "matchPackageNames": ["github.com/adityatelange/hugo-PaperMod"],
-      "matchDepTypes": ["indirect"],
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchPackageNames": [
+        "github.com/adityatelange/hugo-PaperMod"
+      ],
+      "matchDepTypes": [
+        "indirect"
+      ],
       "enabled": true,
       "groupName": "hugo-theme",
       "automerge": false,
       "minimumReleaseAge": "3 days",
-      "postUpdateOptions": ["gomodTidy"]
+      "postUpdateOptions": [
+        "gomodTidy"
+      ]
     },
     {
-      "matchManagers": ["npm"],
-      "matchFileNames": ["static/talks/**"],
-      "enabled": false
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDepTypes": [
+        "action",
+        "workflow"
+      ],
+      "matchUpdateTypes": [
+        "patch",
+        "minor"
+      ],
+      "groupName": "GitHub Actions (non-major)",
+      "automerge": true
     },
     {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["patch", "minor"],
-      "groupName": "github-actions (non-major)",
-      "automerge": true,
-      "automergeType": "pr"
-    },
-    {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["major"],
-      "groupName": "github-actions (major)",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "minimumReleaseAge": "7 days",
       "automerge": false
     }
   ],
-  "labels": ["dependencies"]
+  "labels": [
+    "dependencies"
+  ],
+  "enabledManagers": [
+    "github-actions",
+    "gomod",
+    "mise"
+  ],
+  "automergeType": "pr",
+  "automerge": false,
+  "ignoreTests": false,
+  "configMigration": true
 }
