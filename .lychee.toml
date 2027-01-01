@@ -61,6 +61,8 @@ exclude = [
   "^https://emberjs\\.com/editions/octane/?$",
   
   # Dead/unstable domains
+  # Codecademy homepage repeatedly returned HTTP 503 in GitHub Actions.
+  "^https://www\\.codecademy\\.com/?$",
   "^https?://lernajs\\.io/?$",
 
   # Non-content URLs

@@ -7,6 +7,7 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -17,6 +18,8 @@ class DocumentParser(HTMLParser):
         self.meta: list[dict[str, str | None]] = []
         self.iframes: list[dict[str, str | None]] = []
         self.json_ld: list[dict[str, object]] = []
+        self.footer_text: list[str] = []
+        self._in_footer = False
         self._in_json_ld = False
         self._json_parts: list[str] = []
 
@@ -24,6 +27,8 @@ class DocumentParser(HTMLParser):
         self, tag: str, attrs: list[tuple[str, str | None]]
     ) -> None:
         attributes = dict(attrs)
+        if tag == "footer" and "footer" in (attributes.get("class") or "").split():
+            self._in_footer = True
         if tag == "meta":
             self.meta.append(attributes)
         elif tag == "iframe":
@@ -33,10 +38,14 @@ class DocumentParser(HTMLParser):
             self._json_parts = []
 
     def handle_data(self, data: str) -> None:
+        if self._in_footer:
+            self.footer_text.append(data)
         if self._in_json_ld:
             self._json_parts.append(data)
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "footer":
+            self._in_footer = False
         if tag == "script" and self._in_json_ld:
             self.json_ld.append(json.loads("".join(self._json_parts)))
             self._in_json_ld = False
@@ -78,6 +87,11 @@ def main() -> None:
     assert "https://alexdiliberto.com/license/" not in sitemap_locations
 
     home = parse(public / "index.html")
+    year = datetime.now(timezone.utc).year
+    footer = "".join(home.footer_text)
+    assert re.search(rf"©\s*{year}\b", footer), (
+        f"Expected current copyright year {year} in the generated footer: {footer!r}"
+    )
     profile = schema(home, "ProfilePage")
     person = profile["mainEntity"]
     assert isinstance(person, dict)
